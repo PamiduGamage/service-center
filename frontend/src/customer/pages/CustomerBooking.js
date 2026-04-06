@@ -13,6 +13,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import api from '../../services/api';
+import { validateCustomerBooking } from '../../utils/validators';
 import CustomerNavbar from '../../components/CustomerNavbar';
 import CustomerFooter from '../../components/CustomerFooter';
 
@@ -83,14 +84,17 @@ const CustomerBooking = () => {
   };
 
   const validateForm = () => {
-    const errors = {};
-    if (!form.serviceType.trim()) errors.serviceType = 'Service type is required';
-    if (!form.bookingDate) errors.bookingDate = 'Booking date is required';
-    if (!form.vehicleRegistration.trim()) errors.vehicleRegistration = 'Registration number is required';
-    if (!form.vehicleMake.trim()) errors.vehicleMake = 'Vehicle make is required';
-    if (!form.vehicleModel.trim()) errors.vehicleModel = 'Vehicle model is required';
-    if (!form.vehicleYear || Number.isNaN(Number(form.vehicleYear))) errors.vehicleYear = 'Valid vehicle year is required';
-    return errors;
+    const validation = validateCustomerBooking({
+      serviceType: form.serviceType,
+      bookingDate: form.bookingDate,
+      vehicle: {
+        registrationNumber: form.vehicleRegistration,
+        make: form.vehicleMake,
+        model: form.vehicleModel,
+        year: form.vehicleYear,
+      },
+    });
+    return validation.errors;
   };
 
   const handleSubmit = async (event) => {
@@ -251,6 +255,7 @@ const CustomerBooking = () => {
                       type="datetime-local"
                       value={form.bookingDate}
                       onChange={handleChange('bookingDate')}
+                      min={new Date().toISOString().slice(0, 16)}
                       required
                     />
                     {formErrors.bookingDate && <span className="input-error">{formErrors.bookingDate}</span>}

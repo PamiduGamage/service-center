@@ -12,7 +12,7 @@ import {
 } from '../controllers/serviceBookingController.js';
 import { protect } from '../middleware/auth.js';
 import { adminOnly, advisorOnly, staffOnly, customerOnly } from '../middleware/rbac.js';
-import { validateServiceBooking, validateServiceBookingUpdate, handleValidationErrors } from '../utils/validators.js';
+import { validateServiceBooking, validateServiceBookingUpdate, validateCustomerBooking, handleValidationErrors } from '../utils/validators.js';
 
 const router = express.Router();
 
@@ -21,7 +21,7 @@ router.use(protect);
 
 // CRUD routes
 router.post('/', staffOnly, validateServiceBooking, handleValidationErrors, createServiceBooking);
-router.post('/customer', customerOnly, createCustomerBooking);
+router.post('/customer', customerOnly, validateCustomerBooking, handleValidationErrors, createCustomerBooking);
 router.get('/customer', customerOnly, getCustomerBookings);
 router.get('/number/:bookingNumber', getServiceBookingByNumber);
 router.get('/', getServiceBookings);

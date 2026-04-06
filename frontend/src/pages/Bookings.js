@@ -3,6 +3,7 @@ import api from '../services/api';
 import Modal from '../components/Modal';
 import { Calendar, Clock, User, Car, DollarSign, CheckCircle, XCircle, AlertCircle, ChevronRight, Filter, Search, Plus, Edit, Trash2, ArrowRight, MapPin, Phone, Wrench, FileText, TrendingUp, ChevronLeft } from 'lucide-react';
 import { showError, showSuccess, confirmAction } from '../utils/dialogs';
+import { validateBooking } from '../utils/validators';
 
 const Bookings = () => {
   const [bookings, setBookings] = useState([]);
@@ -91,6 +92,14 @@ const Bookings = () => {
 
   const submit = async (e) => {
     e.preventDefault();
+    
+    // Validate form
+    const validation = validateBooking(form);
+    if (!validation.valid) {
+      await showError('Please fix the errors: ' + Object.values(validation.errors).join(', '));
+      return;
+    }
+    
     try {
       if (editingId) {
         await api.put(`/service-bookings/${editingId}`, form);
@@ -741,6 +750,7 @@ const Bookings = () => {
                 className="form-input-modern"
                 value={form.bookingDate}
                 onChange={(e) => setForm({ ...form, bookingDate: e.target.value })}
+                min={new Date().toISOString().slice(0, 16)}
               />
             </div>
 

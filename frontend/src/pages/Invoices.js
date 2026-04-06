@@ -3,6 +3,7 @@ import api from '../services/api';
 import Modal from '../components/Modal';
 import { FileText, Plus, Search, DollarSign, Calendar, User, Car, Wrench, AlertCircle, CheckCircle, Printer, Mail, X } from 'lucide-react';
 import { showError, showSuccess, confirmAction, promptInput, showInfo } from '../utils/dialogs';
+import { validateInvoice } from '../utils/validators';
 
 const Invoices = () => {
   const [invoices, setInvoices] = useState([]);
@@ -189,6 +190,14 @@ const Invoices = () => {
       await showInfo('Job card is required', 'Missing Job Card');
       return;
     }
+    
+    // Validate form
+    const validation = validateInvoice(form);
+    if (!validation.valid) {
+      await showError('Please fix the errors: ' + Object.values(validation.errors).join(', '));
+      return;
+    }
+    
     try {
       console.log('Creating invoice with form:', form);
       const payload = {
@@ -834,6 +843,7 @@ const Invoices = () => {
                             name="dueDate"
                             value={form.dueDate}
                             onChange={handleChange}
+                            min={new Date().toISOString().slice(0, 10)}
                           />
                         </div>
                         <div className="form-group">

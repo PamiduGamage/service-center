@@ -139,6 +139,19 @@ export const validateServiceBookingUpdate = [
   body('description').optional().trim().isString().withMessage('Description must be a string'),
 ];
 
+// Validation for customer bookings (from customer portal)
+export const validateCustomerBooking = [
+  body('bookingDate').isISO8601().withMessage('Valid booking date is required'),
+  body('serviceType').trim().notEmpty().withMessage('Service type is required'),
+  body('vehicle').notEmpty().withMessage('Vehicle information is required'),
+  body('vehicle.registrationNumber').trim().notEmpty().withMessage('Vehicle registration number is required'),
+  body('vehicle.make').trim().notEmpty().withMessage('Vehicle make is required'),
+  body('vehicle.model').trim().notEmpty().withMessage('Vehicle model is required'),
+  body('vehicle.year').isInt({ min: 1900, max: new Date().getFullYear() }).withMessage('Valid vehicle year is required'),
+  body('mileage').optional().isInt({ min: 0 }).withMessage('Mileage must be a non-negative integer'),
+  body('description').optional().trim().isString().withMessage('Description must be a string'),
+];
+
 // Job card validations
 export const validateJobCard = [
   body('bookingId').optional().isMongoId().withMessage('Valid booking ID is required'),
@@ -172,4 +185,5 @@ export const validateSparePart = [
 // Invoice validations
 export const validateInvoice = [
   body('jobCardId').isMongoId().withMessage('Valid job card ID is required'),
+  body('dueDate').optional().isISO8601().withMessage('Valid due date is required'),
 ];
